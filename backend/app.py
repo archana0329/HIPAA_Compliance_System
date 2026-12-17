@@ -1,14 +1,20 @@
 
+
 from flask import Flask, request, jsonify, session, send_file
 from functools import wraps
 from pathlib import Path
+import os
 from werkzeug.security import generate_password_hash, check_password_hash
 from db import get_connection
 
 app = Flask(__name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-app.secret_key = "hipaa_student_project_secret_key_2026"
+
+app.secret_key = os.getenv(
+    "FLASK_SECRET_KEY",
+    "local-development-only-change-me"
+)
 
 
 # ==================================================
