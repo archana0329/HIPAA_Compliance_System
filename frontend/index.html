@@ -1,0 +1,1283 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HIPAA Compliance Management System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: #123b5d;
+    color: white;
+    padding: 18px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 25px auto;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px #00000012;
+    margin-bottom: 20px;
+}
+
+.login-box {
+    max-width: 420px;
+    margin: 100px auto;
+}
+
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #123b5d;
+}
+
+.modules {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+}
+
+.module {
+    background: white;
+    padding: 22px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+.module h3 {
+    margin-bottom: 10px;
+    color: #123b5d;
+}
+
+.module p {
+    color: #64748b;
+    font-size: 14px;
+    min-height: 35px;
+}
+
+button {
+    background: #087e8b;
+    color: white;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin: 4px;
+}
+
+button:hover {
+    background: #075d68;
+}
+
+button.danger {
+    background: #dc3545;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 11px;
+    margin: 7px 0 13px;
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+}
+
+textarea {
+    min-height: 75px;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.section-title {
+    margin-bottom: 18px;
+    color: #123b5d;
+}
+
+.message {
+    margin: 10px 0;
+    font-size: 14px;
+    color: #087e8b;
+}
+
+.error {
+    color: #dc3545;
+}
+
+.hidden {
+    display: none !important;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background: white;
+}
+
+th, td {
+    padding: 11px;
+    border: 1px solid #e2e8f0;
+    text-align: left;
+    font-size: 13px;
+}
+
+th {
+    background: #e2e8f0;
+}
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+.profile-row {
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.profile-row strong {
+    display: inline-block;
+    width: 120px;
+}
+
+@media(max-width:600px) {
+    header {
+        padding: 15px;
+    }
+    .container {
+        padding: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-box card">
+    <h2>HIPAA Compliance System</h2>
+    <p style="text-align:center;margin-bottom:20px;">Login to your account</p>
+
+    <form id="loginForm">
+        <label>Email Address</label>
+        <input type="email" id="email" required>
+
+        <label>Password</label>
+        <input type="password" id="password" required>
+
+        <button type="submit" id="loginButton" style="width:100%;">Login</button>
+    </form>
+    <p id="errorMessage" class="message error"></p>
+</div>
+
+<!-- MAIN DASHBOARD -->
+<div id="dashboardPage" class="hidden">
+<header>
+    <h2>HIPAA Compliance Management System</h2>
+    <div>
+        <span id="welcomeName"></span>
+        <span id="userRole"></span>
+        <button onclick="logoutUser()">Logout</button>
+    </div>
+</header>
+
+<div class="container">
+    <div class="card">
+        <h2>Welcome to your Dashboard</h2>
+        <p>Manage HIPAA compliance activities and records.</p>
+    </div>
+
+    <h2 class="section-title">Available Modules</h2>
+    <div id="moduleContainer" class="modules"></div>
+</div>
+</div>
+
+<!-- DASHBOARD OVERVIEW -->
+<div id="dashboardOverviewSection" class="container hidden">
+    <div class="card">
+        <h2 class="section-title">Dashboard Overview</h2>
+        <p>Welcome to the HIPAA Compliance Management System.</p>
+        <p>Monitor your compliance activities and records from this page.</p>
+    </div>
+
+    <div class="modules">
+        <div class="module">
+            <h3>Client Management</h3>
+            <p>Manage healthcare organizations.</p>
+            <button onclick="openModule('organizations')">Open</button>
+        </div>
+        <div class="module">
+            <h3>HIPAA Framework</h3>
+            <p>View HIPAA controls and assessments.</p>
+            <button onclick="openModule('controls')">Open</button>
+        </div>
+        <div class="module">
+            <h3>Risk Register</h3>
+            <p>Monitor risks and treatment.</p>
+            <button onclick="openModule('risks')">Open</button>
+        </div>
+        <div class="module">
+            <h3>Evidence Management</h3>
+            <p>Monitor compliance evidence.</p>
+            <button onclick="openModule('evidence')">Open</button>
+        </div>
+        <div class="module">
+            <h3>Audit Management</h3>
+            <p>Manage audit findings.</p>
+            <button onclick="openModule('findings')">Open</button>
+        </div>
+        <div class="module">
+            <h3>Vendor Management</h3>
+            <p>Manage vendors and BAA agreements.</p>
+            <button onclick="openModule('vendors')">Open</button>
+        </div>
+    </div>
+
+    <button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- ORGANIZATION MANAGEMENT -->
+<div id="organizationSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Client Management - Organizations</h2>
+    <form id="organizationForm">
+        <label>Organization Name</label>
+        <input id="orgName" required>
+        <label>Organization Address</label>
+        <textarea id="orgAddress"></textarea>
+        <label>Organization Email</label>
+        <input type="email" id="orgEmail">
+        <button type="submit">Add Organization</button>
+    </form>
+    <p id="organizationMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>Organization Records</h3>
+    <p id="listMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Address</th><th>Email</th></tr></thead>
+            <tbody id="organizationTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- HIPAA CONTROLS -->
+<div id="controlsSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">HIPAA Framework Control Library</h2>
+    <p>Total HIPAA Controls: <strong id="controlCount">0</strong></p>
+    <p id="controlsMessage" class="message"></p>
+    <div id="controlsContainer"></div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- ASSESSMENT -->
+<div id="assessmentSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">HIPAA Compliance Assessment</h2>
+    <label>Organization ID</label>
+    <input type="number" id="assessmentOrg" required>
+    <button type="button" id="createAssessmentButton">Create Assessment</button>
+    <p id="assessmentIdMessage" class="message"></p>
+    <div id="assessmentQuestions"></div>
+    <p id="assessmentMessage" class="message"></p>
+    <div id="savedResponses"></div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- RISK REGISTER -->
+<div id="riskSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Risk Register</h2>
+    <form id="riskForm">
+        <label>Organization ID</label>
+        <input type="number" id="riskOrgId" required>
+        <label>Risk Description</label>
+        <textarea id="riskDescription" required></textarea>
+        <label>Severity</label>
+        <select id="riskSeverity" required>
+            <option value="">Select Severity</option>
+            <option>Low</option><option>Medium</option>
+            <option>High</option><option>Critical</option>
+        </select>
+        <button type="submit">Add Risk</button>
+    </form>
+    <p id="riskMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>Risk Records</h3>
+    <p id="riskListMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Organization</th><th>Description</th><th>Severity</th><th>Status</th></tr></thead>
+            <tbody id="riskTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- EVIDENCE -->
+<div id="evidenceSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Evidence Management</h2>
+    <form id="evidenceForm">
+        <label>Organization ID</label>
+        <input type="number" id="evidenceOrgId" required>
+        <label>Control ID</label>
+        <input type="number" id="evidenceControlId" required>
+        <label>Evidence File Name</label>
+        <input id="evidenceFileName" required>
+        <button type="submit">Submit Evidence</button>
+    </form>
+    <p id="evidenceMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>Evidence Records</h3>
+    <p id="evidenceListMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Organization</th><th>Control</th><th>File Name</th><th>Review Status</th></tr></thead>
+            <tbody id="evidenceTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- VENDOR MANAGEMENT -->
+<div id="vendorSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Vendor Management</h2>
+    <form id="vendorForm">
+        <label>Organization ID</label>
+        <input type="number" id="vendorOrgId" required>
+        <label>Vendor Name</label>
+        <input id="vendorName" required>
+        <label>Business Associate Agreement (BAA)</label>
+        <select id="baaStatus">
+            <option>Pending</option><option>Signed</option><option>Not Required</option>
+        </select>
+        <button type="submit">Add Vendor</button>
+    </form>
+    <p id="vendorMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>Vendor Records</h3>
+    <p id="vendorListMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Organization</th><th>Vendor</th><th>BAA Status</th><th>Actions</th></tr></thead>
+            <tbody id="vendorTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- AUDIT FINDINGS -->
+<div id="findingsSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Audit Management - Findings</h2>
+    <form id="findingForm">
+        <label>Organization ID</label>
+        <input type="number" id="findingOrgId" required>
+        <label>Finding Description</label>
+        <textarea id="findingDescription" required></textarea>
+        <label>Severity</label>
+        <select id="findingSeverity">
+            <option>Low</option><option>Medium</option>
+            <option>High</option><option>Critical</option>
+        </select>
+        <label>Corrective Action</label>
+        <textarea id="findingAction"></textarea>
+        <button type="submit">Add Audit Finding</button>
+    </form>
+    <p id="findingMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>Audit Findings Records</h3>
+    <p id="findingsListMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Organization</th><th>Description</th><th>Severity</th><th>Status</th><th>Corrective Action</th><th>Update</th></tr></thead>
+            <tbody id="findingsTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- USER MANAGEMENT -->
+<div id="userSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">User Management</h2>
+    <form id="userForm">
+        <label>Name</label>
+        <input id="userName" required>
+        <label>Email</label>
+        <input type="email" id="userEmail" required>
+        <label>Password</label>
+        <input type="password" id="userPassword" required>
+        <label>Role</label>
+        <select id="userRoleSelect">
+            <option>Compliance Manager</option>
+            <option>Auditor</option>
+            <option>Client Admin</option>
+            <option>Employee</option>
+        </select>
+        <button type="submit">Add User</button>
+    </form>
+    <p id="userMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>User Records</h3>
+    <p id="userListMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+            <tbody id="userTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- EMPLOYEE DASHBOARD -->
+<div id="employeeDashboardSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Employee Dashboard</h2>
+    <h3>Welcome to your Employee Dashboard!</h3>
+    <p style="margin-top:12px;">This is your personal workspace.</p>
+    <p style="margin-top:8px;">Access HIPAA training, company policies, policy attestation and incident reporting activities.</p>
+</div>
+<div class="modules">
+    <div class="module">
+        <h3>HIPAA Training</h3>
+        <p>Access your training information.</p>
+        <button onclick="openModule('controls')">Open Training</button>
+    </div>
+    <div class="module">
+        <h3>Policies</h3>
+        <p>View HIPAA policies and guidelines.</p>
+        <button onclick="openModule('controls')">View Policies</button>
+    </div>
+    <div class="module">
+        <h3>Incident Reporting</h3>
+        <p>View risk information.</p>
+        <button onclick="openModule('risks')">Open Incidents</button>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- MY PROFILE -->
+<div id="profileSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">My Profile</h2>
+    <div class="profile-row"><strong>Name:</strong><span id="profileName"></span></div>
+    <div class="profile-row"><strong>Email:</strong><span id="profileEmail"></span></div>
+    <div class="profile-row"><strong>Role:</strong><span id="profileRole"></span></div>
+    <div class="profile-row"><strong>User ID:</strong><span id="profileUserId"></span></div>
+    <div class="profile-row"><strong>Organization:</strong><span id="profileOrgId"></span></div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<!-- EMPLOYEE MANAGEMENT -->
+<div id="employeeSection" class="container hidden">
+<div class="card">
+    <h2 class="section-title">Employee Management</h2>
+    <form id="employeeForm">
+        <label>Employee Name</label>
+        <input id="employeeName" required>
+        <label>Employee Email</label>
+        <input type="email" id="employeeEmail" required>
+        <label>Temporary Password</label>
+        <input type="password" id="employeePassword" required>
+        <button type="submit">Add Employee</button>
+    </form>
+    <p id="employeeMessage" class="message"></p>
+</div>
+
+<div class="card">
+    <h3>Employee Records</h3>
+    <p id="employeeListMessage" class="message"></p>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+            <tbody id="employeeTableBody"></tbody>
+        </table>
+    </div>
+</div>
+<button onclick="backToDashboard()">Back to Dashboard</button>
+</div>
+
+<script>
+let currentUser = null;
+let currentAssessmentId = null;
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        credentials: "same-origin",
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            ...(options.headers || {})
+        }
+    });
+
+    const result = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+        throw new Error(result.message || result.error || "Request failed");
+    }
+
+    return result;
+}
+
+function showMessage(id, message, isError = false) {
+    const element = document.getElementById(id);
+    if (!element) return;
+    element.textContent = message;
+    element.className = isError ? "message error" : "message";
+}
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;",
+        '"': "&quot;", "'": "&#039;"
+    })[char]);
+}
+
+function hideSections() {
+    [
+        "loginPage", "dashboardPage", "dashboardOverviewSection",
+        "organizationSection", "controlsSection", "assessmentSection",
+        "riskSection", "evidenceSection", "vendorSection",
+        "findingsSection", "userSection", "employeeSection",
+        "employeeDashboardSection", "profileSection"
+    ].forEach(id => document.getElementById(id).classList.add("hidden"));
+}
+
+function backToDashboard() {
+    hideSections();
+    document.getElementById("dashboardPage").classList.remove("hidden");
+}
+
+const roleModules = {
+    "Compliance Manager": [
+        ["Dashboard", "View overall compliance status.", "dashboardOverview"],
+        ["Client Management", "Manage healthcare organizations.", "organizations"],
+        ["HIPAA Framework", "View HIPAA controls and assessments.", "controls"],
+        ["Risk Register", "Monitor risks and treatment.", "risks"],
+        ["Evidence Management", "Submit and monitor compliance evidence.", "evidence"],
+        ["Audit Management", "Manage audits and findings.", "findings"],
+        ["Vendor Management", "Manage vendors and BAA agreements.", "vendors"],
+        ["User Management", "Manage system users and roles.", "users"]
+    ],
+    "Auditor": [
+        ["Dashboard", "View overall compliance status.", "dashboardOverview"],
+        ["Control Assessment", "Review HIPAA controls.", "controls"],
+        ["Evidence Review", "Review submitted evidence.", "evidence"],
+        ["Risk Review", "Review organization risks.", "risks"],
+        ["Findings", "Review audit findings.", "findings"],
+        ["Audit Reports", "View audit records.", "findings"]
+    ],
+    "Client Admin": [
+        ["Dashboard", "View your organization's dashboard.", "dashboardOverview"],
+        ["Organization Profile", "View organization details.", "organizations"],
+        ["HIPAA Assessment", "Complete HIPAA assessments.", "assessment"],
+        ["Risk Assessment", "Manage organization risks.", "risks"],
+        ["Evidence Submission", "Submit compliance evidence.", "evidence"],
+        ["Employee Management", "Manage organization employees.", "employees"],
+        ["Vendor Management", "Manage organization vendors.", "vendors"],
+        ["Reports", "View compliance records.", "findings"]
+    ],
+    "Employee": [
+        ["Employee Dashboard", "View employee dashboard.", "employeeDashboard"],
+        ["HIPAA Training", "View training information.", "controls"],
+        ["Policies", "View HIPAA policies.", "controls"],
+        ["Policy Attestation", "View policy controls.", "controls"],
+        ["Incident Reporting", "View risk information.", "risks"],
+        ["My Profile", "View your personal profile.", "profile"]
+    ]
+};
+
+function showDashboard(user) {
+    currentUser = user;
+    hideSections();
+    document.getElementById("dashboardPage").classList.remove("hidden");
+
+    document.getElementById("welcomeName").textContent =
+        "Welcome, " + (user.name || "") + " | ";
+    document.getElementById("userRole").textContent = user.role || "";
+
+    const container = document.getElementById("moduleContainer");
+    container.innerHTML = "";
+
+    (roleModules[user.role] || []).forEach(module => {
+        const card = document.createElement("div");
+        card.className = "module";
+
+        const title = document.createElement("h3");
+        title.textContent = module[0];
+
+        const description = document.createElement("p");
+        description.textContent = module[1];
+
+        const button = document.createElement("button");
+        button.textContent = "Open Module";
+        button.onclick = () => openModule(module[2]);
+
+        card.append(title, description, button);
+        container.appendChild(card);
+    });
+}
+
+function openModule(module) {
+    hideSections();
+
+    const sectionMap = {
+        dashboardOverview: "dashboardOverviewSection",
+        organizations: "organizationSection",
+        controls: "controlsSection",
+        assessment: "assessmentSection",
+        risks: "riskSection",
+        evidence: "evidenceSection",
+        vendors: "vendorSection",
+        findings: "findingsSection",
+        users: "userSection",
+        employees: "employeeSection",
+        employeeDashboard: "employeeDashboardSection",
+        profile: "profileSection"
+    };
+
+    const section = sectionMap[module];
+
+    if (!section) {
+        alert("Module not found.");
+        backToDashboard();
+        return;
+    }
+
+    document.getElementById(section).classList.remove("hidden");
+
+    if (module === "profile") loadProfile();
+
+    const loaders = {
+        organizations: loadOrganizations,
+        controls: loadControls,
+        risks: loadRisks,
+        evidence: loadEvidence,
+        vendors: loadVendors,
+        findings: loadFindings,
+        users: loadUsers,
+        employees: loadEmployees
+    };
+
+    if (loaders[module]) loaders[module]();
+}
+
+function loadProfile() {
+    if (!currentUser) return;
+
+    document.getElementById("profileName").textContent = currentUser.name || "Not available";
+    document.getElementById("profileEmail").textContent = currentUser.email || "Not available";
+    document.getElementById("profileRole").textContent = currentUser.role || "Not available";
+    document.getElementById("profileUserId").textContent = currentUser.user_id || "Not available";
+    document.getElementById("profileOrgId").textContent = currentUser.org_id ?? "Not assigned";
+}
+
+// ORGANIZATIONS
+
+document.getElementById("organizationForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/organizations", {
+            method: "POST",
+            body: JSON.stringify({
+                name: document.getElementById("orgName").value,
+                address: document.getElementById("orgAddress").value,
+                email: document.getElementById("orgEmail").value
+            })
+        });
+        showMessage("organizationMessage", "Organization added successfully.");
+        event.target.reset();
+        loadOrganizations();
+    } catch (error) {
+        showMessage("organizationMessage", error.message, true);
+    }
+});
+
+async function loadOrganizations() {
+    try {
+        const result = await apiRequest("/api/organizations");
+        const records = Array.isArray(result) ? result : result.organizations || [];
+        document.getElementById("organizationTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.org_id)}</td><td>${escapeHTML(item.name)}</td>
+            <td>${escapeHTML(item.address)}</td><td>${escapeHTML(item.email)}</td></tr>
+        `).join("");
+        showMessage("listMessage", records.length + " organization(s) found.");
+    } catch (error) {
+        showMessage("listMessage", error.message, true);
+    }
+}
+
+// CONTROLS
+
+async function loadControls() {
+    try {
+        const result = await apiRequest("/api/controls");
+        const records = Array.isArray(result) ? result : result.controls || [];
+        document.getElementById("controlCount").textContent = records.length;
+        document.getElementById("controlsContainer").innerHTML = records.map(item => `
+            <div class="card">
+                <h3>${escapeHTML(item.control_name || item.name)}</h3>
+                <p>${escapeHTML(item.description)}</p>
+                <p>Control ID: ${escapeHTML(item.control_id)}</p>
+            </div>
+        `).join("");
+        showMessage("controlsMessage", "Controls retrieved successfully.");
+    } catch (error) {
+        showMessage("controlsMessage", error.message, true);
+    }
+}
+
+// ASSESSMENT
+
+document.getElementById("createAssessmentButton").addEventListener("click", async () => {
+    try {
+        const result = await apiRequest("/api/assessments", {
+            method: "POST",
+            body: JSON.stringify({
+                org_id: Number(document.getElementById("assessmentOrg").value)
+            })
+        });
+
+        currentAssessmentId = result.assessment_id;
+        showMessage("assessmentIdMessage", "Assessment created. ID: " + currentAssessmentId);
+        await loadAssessmentQuestions();
+        await loadSavedResponses();
+    } catch (error) {
+        showMessage("assessmentIdMessage", error.message, true);
+    }
+});
+
+async function loadAssessmentQuestions() {
+    try {
+        const result = await apiRequest("/api/controls");
+        const records = Array.isArray(result) ? result : result.controls || [];
+        const container = document.getElementById("assessmentQuestions");
+        container.innerHTML = "<h3>Assessment Questions</h3>";
+
+        records.forEach(item => {
+            const div = document.createElement("div");
+            div.className = "card";
+
+            const heading = document.createElement("h4");
+            heading.textContent = item.control_name || item.name;
+
+            const description = document.createElement("p");
+            description.textContent = item.description || "";
+
+            const select = document.createElement("select");
+            select.id = "response_" + item.control_id;
+
+            ["Compliant", "Partially Compliant", "Non-Compliant", "Not Applicable"].forEach(value => {
+                const option = document.createElement("option");
+                option.value = value;
+                option.textContent = value;
+                select.appendChild(option);
+            });
+
+            const button = document.createElement("button");
+            button.textContent = "Save Response";
+            button.onclick = () => saveAssessmentResponse(item.control_id);
+
+            div.append(heading, description, select, button);
+            container.appendChild(div);
+        });
+    } catch (error) {
+        showMessage("assessmentMessage", error.message, true);
+    }
+}
+
+async function saveAssessmentResponse(controlId) {
+    if (!currentAssessmentId) {
+        showMessage("assessmentMessage", "Create an assessment first.", true);
+        return;
+    }
+    try {
+        await apiRequest(`/api/assessments/${currentAssessmentId}/responses`, {
+            method: "POST",
+            body: JSON.stringify({
+                control_id: controlId,
+                response: document.getElementById("response_" + controlId).value
+            })
+        });
+        showMessage("assessmentMessage", "Response saved successfully.");
+        loadSavedResponses();
+    } catch (error) {
+        showMessage("assessmentMessage", error.message, true);
+    }
+}
+
+async function loadSavedResponses() {
+    if (!currentAssessmentId) return;
+    try {
+        const result = await apiRequest(`/api/assessments/${currentAssessmentId}/responses`);
+        const records = Array.isArray(result) ? result : result.responses || [];
+        document.getElementById("savedResponses").innerHTML =
+            "<h3>Saved Responses</h3>" + records.map(item =>
+                `<p>Control ${escapeHTML(item.control_id)}: ${escapeHTML(item.response)}</p>`
+            ).join("");
+    } catch (error) {
+        showMessage("assessmentMessage", error.message, true);
+    }
+}
+
+// RISKS
+
+document.getElementById("riskForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/risks", {
+            method: "POST",
+            body: JSON.stringify({
+                org_id: Number(document.getElementById("riskOrgId").value),
+                description: document.getElementById("riskDescription").value,
+                severity: document.getElementById("riskSeverity").value
+            })
+        });
+        showMessage("riskMessage", "Risk added successfully.");
+        event.target.reset();
+        loadRisks();
+    } catch (error) {
+        showMessage("riskMessage", error.message, true);
+    }
+});
+
+async function loadRisks() {
+    try {
+        const result = await apiRequest("/api/risks");
+        const records = Array.isArray(result) ? result : result.risks || [];
+        document.getElementById("riskTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.risk_id)}</td><td>${escapeHTML(item.org_id)}</td>
+            <td>${escapeHTML(item.description)}</td><td>${escapeHTML(item.severity)}</td>
+            <td>${escapeHTML(item.status)}</td></tr>
+        `).join("");
+        showMessage("riskListMessage", records.length + " risk record(s) found.");
+    } catch (error) {
+        showMessage("riskListMessage", error.message, true);
+    }
+}
+
+// EVIDENCE
+
+document.getElementById("evidenceForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/evidence", {
+            method: "POST",
+            body: JSON.stringify({
+                org_id: Number(document.getElementById("evidenceOrgId").value),
+                control_id: Number(document.getElementById("evidenceControlId").value),
+                file_name: document.getElementById("evidenceFileName").value,
+                file_path: ""
+            })
+        });
+        showMessage("evidenceMessage", "Evidence submitted successfully.");
+        event.target.reset();
+        loadEvidence();
+    } catch (error) {
+        showMessage("evidenceMessage", error.message, true);
+    }
+});
+
+async function loadEvidence() {
+    try {
+        const result = await apiRequest("/api/evidence");
+        const records = Array.isArray(result) ? result : result.evidence || [];
+        document.getElementById("evidenceTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.evidence_id)}</td><td>${escapeHTML(item.org_id)}</td>
+            <td>${escapeHTML(item.control_id)}</td><td>${escapeHTML(item.file_name)}</td>
+            <td>${escapeHTML(item.review_status || item.status)}</td></tr>
+        `).join("");
+        showMessage("evidenceListMessage", records.length + " evidence record(s) found.");
+    } catch (error) {
+        showMessage("evidenceListMessage", error.message, true);
+    }
+}
+
+// VENDORS
+
+document.getElementById("vendorForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/vendors", {
+            method: "POST",
+            body: JSON.stringify({
+                org_id: Number(document.getElementById("vendorOrgId").value),
+                vendor_name: document.getElementById("vendorName").value,
+                baa_status: document.getElementById("baaStatus").value
+            })
+        });
+        showMessage("vendorMessage", "Vendor added successfully.");
+        event.target.reset();
+        loadVendors();
+    } catch (error) {
+        showMessage("vendorMessage", error.message, true);
+    }
+});
+
+async function loadVendors() {
+    try {
+        const result = await apiRequest("/api/vendors");
+        const records = Array.isArray(result) ? result : result.vendors || [];
+        document.getElementById("vendorTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.vendor_id)}</td><td>${escapeHTML(item.org_id)}</td>
+            <td><input id="vendor_name_${item.vendor_id}" value="${escapeHTML(item.vendor_name)}"></td>
+            <td><select id="vendor_baa_${item.vendor_id}">
+                ${["Pending","Signed","Not Required"].map(status =>
+                    `<option ${item.baa_status === status ? "selected" : ""}>${status}</option>`
+                ).join("")}
+            </select></td>
+            <td><button onclick="updateVendor(${item.vendor_id})">Update</button>
+            <button class="danger" onclick="deleteVendor(${item.vendor_id})">Delete</button></td></tr>
+        `).join("");
+        showMessage("vendorListMessage", records.length + " vendor(s) found.");
+    } catch (error) {
+        showMessage("vendorListMessage", error.message, true);
+    }
+}
+
+async function updateVendor(id) {
+    try {
+        await apiRequest(`/api/vendors/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                vendor_name: document.getElementById("vendor_name_" + id).value,
+                baa_status: document.getElementById("vendor_baa_" + id).value
+            })
+        });
+        showMessage("vendorMessage", "Vendor updated successfully.");
+        loadVendors();
+    } catch (error) {
+        showMessage("vendorMessage", error.message, true);
+    }
+}
+
+async function deleteVendor(id) {
+    if (!confirm("Delete this vendor?")) return;
+    try {
+        await apiRequest(`/api/vendors/${id}`, { method: "DELETE" });
+        showMessage("vendorMessage", "Vendor deleted.");
+        loadVendors();
+    } catch (error) {
+        showMessage("vendorMessage", error.message, true);
+    }
+}
+
+// FINDINGS
+
+document.getElementById("findingForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/findings", {
+            method: "POST",
+            body: JSON.stringify({
+                org_id: Number(document.getElementById("findingOrgId").value),
+                description: document.getElementById("findingDescription").value,
+                severity: document.getElementById("findingSeverity").value,
+                corrective_action: document.getElementById("findingAction").value
+            })
+        });
+        showMessage("findingMessage", "Audit finding added successfully.");
+        event.target.reset();
+        loadFindings();
+    } catch (error) {
+        showMessage("findingMessage", error.message, true);
+    }
+});
+
+async function loadFindings() {
+    try {
+        const result = await apiRequest("/api/findings");
+        const records = Array.isArray(result) ? result : result.findings || [];
+        document.getElementById("findingsTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.finding_id)}</td><td>${escapeHTML(item.org_id)}</td>
+            <td>${escapeHTML(item.finding_description || item.description)}</td>
+            <td>${escapeHTML(item.severity)}</td>
+            <td><select id="finding_status_${item.finding_id}">
+                ${["Open","In Progress","Resolved"].map(status =>
+                    `<option ${item.status === status ? "selected" : ""}>${status}</option>`
+                ).join("")}
+            </select></td>
+            <td><textarea id="finding_action_${item.finding_id}">${escapeHTML(item.corrective_action)}</textarea></td>
+            <td><button onclick="updateFinding(${item.finding_id})">Save</button></td></tr>
+        `).join("");
+        showMessage("findingsListMessage", records.length + " finding(s) found.");
+    } catch (error) {
+        showMessage("findingsListMessage", error.message, true);
+    }
+}
+
+async function updateFinding(id) {
+    try {
+        await apiRequest(`/api/findings/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                status: document.getElementById("finding_status_" + id).value,
+                corrective_action: document.getElementById("finding_action_" + id).value
+            })
+        });
+        showMessage("findingMessage", "Finding updated successfully.");
+        loadFindings();
+    } catch (error) {
+        showMessage("findingMessage", error.message, true);
+    }
+}
+
+// USERS
+
+document.getElementById("userForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/users", {
+            method: "POST",
+            body: JSON.stringify({
+                name: document.getElementById("userName").value,
+                email: document.getElementById("userEmail").value,
+                password: document.getElementById("userPassword").value,
+                role: document.getElementById("userRoleSelect").value
+            })
+        });
+        showMessage("userMessage", "User created successfully.");
+        event.target.reset();
+        loadUsers();
+    } catch (error) {
+        showMessage("userMessage", error.message, true);
+    }
+});
+
+async function loadUsers() {
+    try {
+        const result = await apiRequest("/api/users");
+        const records = Array.isArray(result) ? result : result.users || [];
+        document.getElementById("userTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.user_id)}</td>
+            <td><input id="user_name_${item.user_id}" value="${escapeHTML(item.name)}"></td>
+            <td><input id="user_email_${item.user_id}" value="${escapeHTML(item.email)}"></td>
+            <td><select id="user_role_${item.user_id}">
+                ${["Compliance Manager","Auditor","Client Admin","Employee"].map(role =>
+                    `<option ${item.role === role ? "selected" : ""}>${role}</option>`
+                ).join("")}
+            </select></td>
+            <td><button onclick="updateUser(${item.user_id})">Update</button>
+            <button class="danger" onclick="deleteUser(${item.user_id})">Delete</button></td></tr>
+        `).join("");
+        showMessage("userListMessage", records.length + " user(s) found.");
+    } catch (error) {
+        showMessage("userListMessage", error.message, true);
+    }
+}
+
+async function updateUser(id) {
+    try {
+        await apiRequest(`/api/users/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                name: document.getElementById("user_name_" + id).value,
+                email: document.getElementById("user_email_" + id).value,
+                role: document.getElementById("user_role_" + id).value
+            })
+        });
+        showMessage("userMessage", "User updated successfully.");
+        loadUsers();
+    } catch (error) {
+        showMessage("userMessage", error.message, true);
+    }
+}
+
+async function deleteUser(id) {
+    if (!confirm("Delete this user?")) return;
+    try {
+        await apiRequest(`/api/users/${id}`, { method: "DELETE" });
+        showMessage("userMessage", "User deleted successfully.");
+        loadUsers();
+    } catch (error) {
+        showMessage("userMessage", error.message, true);
+    }
+}
+
+// EMPLOYEES
+
+document.getElementById("employeeForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    try {
+        await apiRequest("/api/employees", {
+            method: "POST",
+            body: JSON.stringify({
+                name: document.getElementById("employeeName").value,
+                email: document.getElementById("employeeEmail").value,
+                password: document.getElementById("employeePassword").value
+            })
+        });
+        showMessage("employeeMessage", "Employee added successfully.");
+        event.target.reset();
+        loadEmployees();
+    } catch (error) {
+        showMessage("employeeMessage", error.message, true);
+    }
+});
+
+async function loadEmployees() {
+    try {
+        const result = await apiRequest("/api/employees");
+        const records = Array.isArray(result) ? result : result.employees || [];
+        document.getElementById("employeeTableBody").innerHTML = records.map(item => `
+            <tr><td>${escapeHTML(item.user_id)}</td>
+            <td><input id="employee_name_${item.user_id}" value="${escapeHTML(item.name)}"></td>
+            <td><input id="employee_email_${item.user_id}" value="${escapeHTML(item.email)}"></td>
+            <td>${escapeHTML(item.role)}</td>
+            <td><button onclick="updateEmployee(${item.user_id})">Update</button>
+            <button class="danger" onclick="deleteEmployee(${item.user_id})">Delete</button></td></tr>
+        `).join("");
+        showMessage("employeeListMessage", records.length + " employee(s) found.");
+    } catch (error) {
+        showMessage("employeeListMessage", error.message, true);
+    }
+}
+
+async function updateEmployee(id) {
+    try {
+        await apiRequest(`/api/employees/${id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                name: document.getElementById("employee_name_" + id).value,
+                email: document.getElementById("employee_email_" + id).value
+            })
+        });
+        showMessage("employeeMessage", "Employee updated successfully.");
+        loadEmployees();
+    } catch (error) {
+        showMessage("employeeMessage", error.message, true);
+    }
+}
+
+async function deleteEmployee(id) {
+    if (!confirm("Delete this employee?")) return;
+    try {
+        await apiRequest(`/api/employees/${id}`, { method: "DELETE" });
+        showMessage("employeeMessage", "Employee deleted successfully.");
+        loadEmployees();
+    } catch (error) {
+        showMessage("employeeMessage", error.message, true);
+    }
+}
+
+// LOGIN
+
+document.getElementById("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = document.getElementById("loginButton");
+    button.disabled = true;
+    button.textContent = "Logging in...";
+
+    try {
+        const result = await apiRequest("/api/login", {
+            method: "POST",
+            body: JSON.stringify({
+                email: document.getElementById("email").value,
+                password: document.getElementById("password").value
+            })
+        });
+
+        if (!result.user) throw new Error("User information was not returned.");
+        showDashboard(result.user);
+    } catch (error) {
+        showMessage("errorMessage", error.message, true);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login";
+    }
+});
+
+// LOGOUT
+
+async function logoutUser() {
+    try {
+        await apiRequest("/api/logout", { method: "POST" });
+    } catch (error) {
+        console.error("Logout error:", error);
+    }
+
+    currentUser = null;
+    currentAssessmentId = null;
+    hideSections();
+    document.getElementById("loginPage").classList.remove("hidden");
+    document.getElementById("loginForm").reset();
+}
+
+// SESSION CHECK
+
+async function checkSession() {
+    try {
+        const result = await apiRequest("/api/me");
+
+        if (result.user && result.user.user_id && result.user.role) {
+            showDashboard(result.user);
+        } else {
+            hideSections();
+            document.getElementById("loginPage").classList.remove("hidden");
+        }
+    } catch (error) {
+        hideSections();
+        document.getElementById("loginPage").classList.remove("hidden");
+    }
+}
+
+checkSession();
+
+</script>
+</body>
+</html>
